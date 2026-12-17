@@ -32,9 +32,13 @@ pub fn output(
   input_val: ZList(Float),
   in_parallel: Bool,
 ) -> ZList(Float) {
+  let input_val = zlist.realize(input_val)
   case in_parallel {
     True -> pmap(layer, fn(x) { neuron.output(x, input_val) })
-    False -> zlist.map(layer, fn(x) { neuron.output(x, input_val) })
+    False ->
+      layer
+      |> zlist.map(fn(x) { neuron.output(x, input_val) })
+      |> zlist.realize
   }
 }
 
@@ -45,6 +49,7 @@ pub fn back_propagated(
   output_with_error: ZList(#(Float, Float)),
   in_parallel: Bool,
 ) -> #(ZList(Float), Layer) {
+  let input_val = zlist.realize(input_val)
   let f = fn(t) {
     let #(a, b) = t
     neuron.back_propagated(b, learning_rate, input_val, a)

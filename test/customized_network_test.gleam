@@ -59,6 +59,15 @@ pub fn neural_network_of_to_json_test() {
   |> should.equal(just_created_neural_network_json)
 }
 
+pub fn custom_network_realized_is_stable_test() {
+  let network =
+    net.new_custom([2, 3, 1], fn(_) { fun.sigmoid() }, fn(_) {
+      minigen.float() |> minigen.run()
+    })
+  let first_json = net.to_json(network)
+  should.equal(net.to_json(network), first_json)
+}
+
 pub fn neural_network_prediction_test() {
   should.equal(prediction(), [
     -0.013959435951885571, -0.16770539176070537, 0.6127887629040738,

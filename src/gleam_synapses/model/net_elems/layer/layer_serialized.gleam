@@ -1,5 +1,6 @@
 import gleam/dynamic/decode
 import gleam/json.{type Json}
+import gleam/list
 import gleam_synapses/model/net_elems/layer/layer.{type Layer}
 import gleam_synapses/model/net_elems/neuron/neuron_serialized.{
   type NeuronSerialized,
@@ -17,8 +18,8 @@ pub fn serialized(layer: Layer) -> LayerSerialized {
 
 pub fn deserialized(layer_serialized: LayerSerialized) -> Layer {
   layer_serialized
+  |> list.map(neuron_serialized.deserialized)
   |> zlist.of_list
-  |> zlist.map(neuron_serialized.deserialized)
 }
 
 pub fn json_encoded(layer_serialized: LayerSerialized) -> Json {

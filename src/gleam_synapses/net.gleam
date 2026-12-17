@@ -181,9 +181,7 @@ pub fn to_json(net: Net) -> String {
 /// ```
 ///
 pub fn from_json(json: String) -> Net {
-  json
-  |> network_serialized.of_json
-  |> network_serialized.realized
+  network_serialized.of_json(json)
 }
 
 /// Returns the SVG representation of the neural network.

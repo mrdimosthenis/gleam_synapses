@@ -1,5 +1,6 @@
 import gleam/dynamic/decode
 import gleam/json.{type Json}
+import gleam/list
 import gleam_synapses/model/net_elems/layer/layer_serialized.{
   type LayerSerialized,
 }
@@ -17,8 +18,8 @@ pub fn serialized(network: Network) -> NetworkSerialized {
 
 fn deserialized(network_serialized: NetworkSerialized) -> Network {
   network_serialized
+  |> list.map(layer_serialized.deserialized)
   |> zlist.of_list
-  |> zlist.map(layer_serialized.deserialized)
 }
 
 fn json_encoded(network_serialized: NetworkSerialized) -> Json {
@@ -42,6 +43,7 @@ pub fn of_json(s: String) -> Network {
 }
 
 pub fn realized(network: Network) -> Network {
-  serialized(network)
   network
+  |> serialized
+  |> deserialized
 }

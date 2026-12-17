@@ -98,6 +98,5 @@ pub fn of_json(s: String) -> Preprocessor {
 pub fn realized(preprocessor: Preprocessor) -> Preprocessor {
   preprocessor
   |> zlist.map(attribute_serialized.realized)
-  |> zlist.to_list
-  preprocessor
+  |> zlist.realize
 }

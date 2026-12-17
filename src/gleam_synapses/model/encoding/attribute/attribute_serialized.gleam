@@ -68,8 +68,7 @@ pub fn decoder() -> decode.Decoder(Attribute) {
 
 pub fn realized(attr: Attribute) -> Attribute {
   case attr {
-    Discrete(_, values) -> zlist.to_list(values)
-    Continuous(_, _, _) -> []
+    Discrete(key, values) -> Discrete(key, zlist.realize(values))
+    Continuous(_, _, _) -> attr
   }
-  attr
 }

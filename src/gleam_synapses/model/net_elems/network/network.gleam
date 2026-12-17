@@ -12,6 +12,7 @@ pub fn init(
   activation_f: fn(Int) -> Activation,
   weight_init_f: fn(Int) -> Float,
 ) -> Network {
+  let layer_sizes = zlist.realize(layer_sizes)
   let assert Ok(tl) = zlist.tail(layer_sizes)
   zlist.zip(layer_sizes, tl)
   |> zlist.with_index
@@ -136,6 +137,7 @@ pub fn fit(
 }
 
 pub fn generator(layer_sizes: ZList(Int)) -> Generator(Network) {
+  let layer_sizes = zlist.realize(layer_sizes)
   let assert Ok(tl) = zlist.tail(layer_sizes)
   zlist.zip(layer_sizes, tl)
   |> zlist.reduce(minigen.always(zlist.new()), fn(t, acc_gen) {

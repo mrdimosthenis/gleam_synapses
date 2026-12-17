@@ -35,17 +35,18 @@ pub fn back_propagated(
   input_val: ZList(Float),
   output_with_error: #(Float, Float),
 ) -> #(ZList(Float), Neuron) {
+  let weights = zlist.realize(neuron.weights)
   let #(output_val, error) = output_with_error
   let output_inverse = activation.inverse(neuron.activation_f)(output_val)
   let common = error *. activation.deriv(neuron.activation_f)(output_inverse)
   let in_errors =
-    neuron.weights
+    weights
     |> zlist.drop(1)
     |> zlist.map(fn(w) { w *. common })
   let new_weights =
     input_val
     |> zlist.cons(1.0)
-    |> zlist.zip(neuron.weights)
+    |> zlist.zip(weights)
     |> zlist.map(fn(x) {
       let #(a, b) = x
       b -. learning_rate *. common *. a
