@@ -68,8 +68,8 @@ pub fn neural_network_prediction_test() {
 pub fn neural_network_normal_errors_test() {
   net.errors(my_neural_network(), input_values(), expected_output(), True)
   |> should.equal([
-    -0.18229373795952453, -0.10254022760223255, -0.09317233470223055,
-    -0.086806455078946,
+    0.144957003040443, 0.11960218732357267, -0.020697751199962006,
+    0.16262549411136246,
   ])
 }
 
@@ -81,8 +81,24 @@ pub fn neural_network_zero_errors_test() {
 pub fn fit_neural_network_prediction_test() {
   net.par_predict(my_fit_network(), input_values())
   |> should.equal([
-    -0.0061094645547436445, -0.1770428172237149, 0.6087944183600162,
+    0.042739578764603055, -0.1512597400936579, 0.5632363212359351,
   ])
+}
+
+pub fn parallel_and_serial_back_propagation_match_test() {
+  let serial = net.new_with_seed([4, 6, 5, 3], 1000)
+  let parallel = net.new_with_seed([4, 6, 5, 3], 1000)
+  let inputs = [1.0, 0.5625, 0.511111, 0.47619]
+  let expected = [0.2, 0.8, 0.01]
+
+  should.equal(
+    net.errors(serial, inputs, expected, False),
+    net.errors(parallel, inputs, expected, True),
+  )
+  should.equal(
+    net.to_json(net.fit(serial, 0.1, inputs, expected)),
+    net.to_json(net.par_fit(parallel, 0.1, inputs, expected)),
+  )
 }
 
 pub fn neural_network_to_svg_test() {

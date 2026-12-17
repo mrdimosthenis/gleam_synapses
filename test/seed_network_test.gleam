@@ -42,8 +42,8 @@ pub fn neural_network_prediction_test() {
 pub fn neural_network_normal_errors_test() {
   net.errors(my_neural_network(), input_values(), expected_output(), False)
   |> should.equal([
-    0.027456976474005072, 0.015444549266627855, 0.014033562702605208,
-    0.013074737627156476,
+    -0.006355007819596782, -0.002352581418651571, -0.0019301277563534517,
+    0.0005588612452981416,
   ])
 }
 
@@ -54,5 +54,5 @@ pub fn neural_network_zero_errors_test() {
 
 pub fn fit_neural_network_prediction_test() {
   net.predict(my_fit_network(), input_values())
-  |> should.equal([0.3881436258078948, 0.39200417715154473, 0.7024839489971717])
+  |> should.equal([0.38108522610934986, 0.39652339892787875, 0.6950368015318358])
 }
