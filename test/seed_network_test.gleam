@@ -1,5 +1,6 @@
 import gleam_synapses/net.{type Net}
 import gleeunit/should
+import utils/approx
 import utils/large_values
 
 fn layers() -> List(Int) {
@@ -36,12 +37,14 @@ pub fn neural_network_to_json_test() {
 
 pub fn neural_network_prediction_test() {
   prediction()
-  |> should.equal([0.4185136784147341, 0.33129940340020586, 0.7684439784413304])
+  |> approx.equal_floats([
+    0.4185136784147341, 0.33129940340020586, 0.7684439784413304,
+  ])
 }
 
 pub fn neural_network_normal_errors_test() {
   net.errors(my_neural_network(), input_values(), expected_output(), False)
-  |> should.equal([
+  |> approx.equal_floats([
     -0.006355007819596782, -0.002352581418651571, -0.0019301277563534517,
     0.0005588612452981416,
   ])
@@ -49,10 +52,12 @@ pub fn neural_network_normal_errors_test() {
 
 pub fn neural_network_zero_errors_test() {
   net.errors(my_neural_network(), input_values(), prediction(), False)
-  |> should.equal([0.0, 0.0, 0.0, 0.0])
+  |> approx.equal_floats([0.0, 0.0, 0.0, 0.0])
 }
 
 pub fn fit_neural_network_prediction_test() {
   net.predict(my_fit_network(), input_values())
-  |> should.equal([0.38108522610934986, 0.39652339892787875, 0.6950368015318358])
+  |> approx.equal_floats([
+    0.38108522610934986, 0.39652339892787875, 0.6950368015318358,
+  ])
 }

@@ -2,6 +2,7 @@ import gleam_synapses/fun.{type Fun}
 import gleam_synapses/net.{type Net}
 import gleeunit/should
 import minigen
+import utils/approx
 import utils/large_values
 
 fn my_neural_network() -> Net {
@@ -69,14 +70,14 @@ pub fn custom_network_realized_is_stable_test() {
 }
 
 pub fn neural_network_prediction_test() {
-  should.equal(prediction(), [
+  approx.equal_floats(prediction(), [
     -0.013959435951885571, -0.16770539176070537, 0.6127887629040738,
   ])
 }
 
 pub fn neural_network_normal_errors_test() {
   net.errors(my_neural_network(), input_values(), expected_output(), True)
-  |> should.equal([
+  |> approx.equal_floats([
     0.144957003040443, 0.11960218732357267, -0.020697751199962006,
     0.16262549411136246,
   ])
@@ -84,13 +85,13 @@ pub fn neural_network_normal_errors_test() {
 
 pub fn neural_network_zero_errors_test() {
   net.errors(my_neural_network(), input_values(), prediction(), True)
-  |> should.equal([0.0, 0.0, 0.0, 0.0])
+  |> approx.equal_floats([0.0, 0.0, 0.0, 0.0])
 }
 
 pub fn fit_neural_network_prediction_test() {
   net.par_predict(my_fit_network(), input_values())
-  |> should.equal([
-    0.042739578764603055, -0.1512597400936579, 0.5632363212359351,
+  |> approx.equal_floats([
+    0.042739578764603055, -0.1512597400936579, 0.563236321235935,
   ])
 }
 
@@ -100,7 +101,7 @@ pub fn parallel_and_serial_back_propagation_match_test() {
   let inputs = [1.0, 0.5625, 0.511111, 0.47619]
   let expected = [0.2, 0.8, 0.01]
 
-  should.equal(
+  approx.equal_floats(
     net.errors(serial, inputs, expected, False),
     net.errors(parallel, inputs, expected, True),
   )

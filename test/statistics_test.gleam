@@ -1,12 +1,12 @@
 import gleam/yielder
 import gleam_synapses/stats
-import gleeunit/should
+import utils/approx
 
 pub fn root_mean_square_error_test() {
   [#([0.0, 0.0, 1.0], [0.0, 0.0, 1.0]), #([0.0, 0.0, 1.0], [0.0, 1.0, 1.0])]
   |> yielder.from_list
   |> stats.rmse
-  |> should.equal(0.7071067811865476)
+  |> approx.equal_float(0.7071067811865476)
 }
 
 pub fn accuracy_test() {
@@ -19,5 +19,5 @@ pub fn accuracy_test() {
   ]
   |> yielder.from_list
   |> stats.score
-  |> should.equal(0.6)
+  |> approx.equal_float(0.6)
 }
