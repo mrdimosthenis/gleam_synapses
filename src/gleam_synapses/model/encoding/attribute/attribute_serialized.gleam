@@ -1,4 +1,4 @@
-import gleam/dynamic.{type Decoder}
+import gleam/dynamic/decode
 import gleam/function
 import gleam/json.{type Json}
 import gleam_synapses/model/encoding/attribute/attribute.{
@@ -39,40 +39,31 @@ pub fn serialized(attr: Attribute) -> Json {
   }
 }
 
-fn discrete_field_decoder() -> Decoder(Attribute) {
-  dynamic.decode2(
-    fn(key, values) { Discrete(key, zlist.of_list(values)) },
-    dynamic.field("key", dynamic.string),
-    dynamic.field("values", dynamic.list(dynamic.string)),
-  )
+fn discrete_field_decoder() -> decode.Decoder(Attribute) {
+  use key <- decode.field("key", decode.string)
+  use values <- decode.field("values", decode.list(decode.string))
+  decode.success(Discrete(key, zlist.of_list(values)))
 }
 
-fn continuous_field_decoder() -> Decoder(Attribute) {
-  dynamic.decode3(
-    Continuous,
-    dynamic.field("key", dynamic.string),
-    dynamic.field("min", dynamic.float),
-    dynamic.field("max", dynamic.float),
-  )
+fn continuous_field_decoder() -> decode.Decoder(Attribute) {
+  use key <- decode.field("key", decode.string)
+  use min <- decode.field("min", decode.float)
+  use max <- decode.field("max", decode.float)
+  decode.success(Continuous(key, min, max))
 }
 
-pub fn decoder() -> Decoder(Attribute) {
-  dynamic.decode2(
-    fn(case_val, fields) {
-      case case_val, fields {
-        "SerializableDiscrete", [discrete] -> discrete
-        "SerializableContinuous", [continuous] -> continuous
-        _, _ -> panic as "Unknown kind of attribute"
-      }
-    },
-    dynamic.field("Case", dynamic.string),
-    dynamic.field(
-      "Fields",
-      dynamic.list(
-        dynamic.any([discrete_field_decoder(), continuous_field_decoder()]),
-      ),
-    ),
-  )
+fn attribute_field_decoder() -> decode.Decoder(Attribute) {
+  decode.one_of(discrete_field_decoder(), [continuous_field_decoder()])
+}
+
+pub fn decoder() -> decode.Decoder(Attribute) {
+  use case_val <- decode.field("Case", decode.string)
+  use fields <- decode.field("Fields", decode.list(attribute_field_decoder()))
+  case case_val, fields {
+    "SerializableDiscrete", [discrete] -> decode.success(discrete)
+    "SerializableContinuous", [continuous] -> decode.success(continuous)
+    _, _ -> decode.failure(Continuous("", 0.0, 0.0), "Serializable attribute")
+  }
 }
 
 pub fn realized(attr: Attribute) -> Attribute {

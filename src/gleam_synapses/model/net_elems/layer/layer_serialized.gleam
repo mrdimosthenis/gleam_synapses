@@ -1,4 +1,4 @@
-import gleam/dynamic.{type Decoder}
+import gleam/dynamic/decode
 import gleam/json.{type Json}
 import gleam_synapses/model/net_elems/layer/layer.{type Layer}
 import gleam_synapses/model/net_elems/neuron/neuron_serialized.{
@@ -25,6 +25,6 @@ pub fn json_encoded(layer_serialized: LayerSerialized) -> Json {
   json.array(layer_serialized, neuron_serialized.json_encoded)
 }
 
-pub fn json_decoder() -> Decoder(LayerSerialized) {
-  dynamic.list(neuron_serialized.json_decoder())
+pub fn json_decoder() -> decode.Decoder(LayerSerialized) {
+  decode.list(neuron_serialized.json_decoder())
 }

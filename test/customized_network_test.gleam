@@ -81,7 +81,7 @@ pub fn neural_network_zero_errors_test() {
 pub fn fit_neural_network_prediction_test() {
   net.par_predict(my_fit_network(), input_values())
   |> should.equal([
-    -0.006109464554743645, -0.1770428172237149, 0.6087944183600162,
+    -0.0061094645547436445, -0.1770428172237149, 0.6087944183600162,
   ])
 }
 

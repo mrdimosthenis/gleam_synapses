@@ -5,7 +5,7 @@
 ////
 
 import gleam/dict.{type Dict}
-import gleam/iterator.{type Iterator}
+import gleam/yielder.{type Yielder}
 import gleam_synapses/model/encoding/preprocessor
 import gleam_zlists as zlist
 
@@ -21,13 +21,13 @@ pub type Codec =
 /// let attributes = [#("petal_length", False), #("species", True)]
 /// let setosa = dict.from_list([#("petal_length", "1.5"), #("species","setosa")])
 /// let versicolor = dict.from_list([#("petal_length", "3.8"), #("species","versicolor")])
-/// let data_points = iterator.from_list([setosa, versicolor])
+/// let data_points = yielder.from_list([setosa, versicolor])
 /// let cdc = codec.new(attributes, data_points)
 /// ```
 ///
 pub fn new(
   attributes: List(#(String, Bool)),
-  data_points: Iterator(Dict(String, String)),
+  data_points: Yielder(Dict(String, String)),
 ) -> Codec {
   attributes
   |> zlist.of_list
@@ -59,7 +59,10 @@ pub fn encode(codec: Codec, data_point: Dict(String, String)) -> List(Float) {
 /// [#("petal_length", "1.5"), #("species","setosa")]
 /// ```
 ///
-pub fn decode(codec: Codec, encoded_values: List(Float)) -> Dict(String, String) {
+pub fn decode(
+  codec: Codec,
+  encoded_values: List(Float),
+) -> Dict(String, String) {
   let values = zlist.of_list(encoded_values)
   preprocessor.decode(codec, values)
 }

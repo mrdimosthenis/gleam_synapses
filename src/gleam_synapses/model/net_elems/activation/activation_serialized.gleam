@@ -1,4 +1,4 @@
-import gleam/dynamic.{type Decoder}
+import gleam/dynamic/decode
 import gleam/json.{type Json}
 import gleam_synapses/model/net_elems/activation/activation.{
   type Activation, Identity, LeakyReLU, Sigmoid, Tanh,
@@ -30,6 +30,6 @@ pub fn json_encoded(activation_serialised: ActivationSerialized) -> Json {
   json.string(activation_serialised)
 }
 
-pub fn json_decoder() -> Decoder(ActivationSerialized) {
-  dynamic.string
+pub fn json_decoder() -> decode.Decoder(ActivationSerialized) {
+  decode.string
 }

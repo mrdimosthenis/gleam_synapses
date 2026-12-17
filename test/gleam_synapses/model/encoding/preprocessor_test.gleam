@@ -1,5 +1,5 @@
 import gleam/dict.{type Dict}
-import gleam/iterator.{type Iterator}
+import gleam/yielder.{type Yielder}
 import gleam_synapses/model/encoding/preprocessor.{type Preprocessor}
 import gleam_zlists.{type ZList} as zlist
 import gleeunit/should
@@ -31,9 +31,9 @@ fn datapoint_5() -> Dict(String, String) {
   |> dict.insert("d", "4.0")
 }
 
-fn dataset() -> Iterator(Dict(String, String)) {
+fn dataset() -> Yielder(Dict(String, String)) {
   [datapoint_1(), datapoint_2(), datapoint_3(), datapoint_4(), datapoint_5()]
-  |> iterator.from_list
+  |> yielder.from_list
 }
 
 fn keys_with_flags() -> ZList(#(String, Bool)) {
@@ -47,7 +47,7 @@ fn my_preprocessor() -> Preprocessor {
 
 fn encoded_dataset() -> ZList(ZList(Float)) {
   dataset()
-  |> zlist.of_iterator
+  |> zlist.of_yielder
   |> zlist.map(fn(x) { preprocessor.encode(my_preprocessor(), x) })
 }
 
@@ -82,7 +82,8 @@ pub fn decode_dataset_test() {
   ])
 }
 
-const json: String = "[{\"Case\":\"SerializableDiscrete\",\"Fields\":[{\"key\":\"a\",\"values\":[\"a1\"]}]},{\"Case\":\"SerializableDiscrete\",\"Fields\":[{\"key\":\"b\",\"values\":[\"b5\",\"b4\",\"b3\",\"b2\",\"b1\"]}]},{\"Case\":\"SerializableContinuous\",\"Fields\":[{\"key\":\"c\",\"min\":-8.0,\"max\":-8.0}]},{\"Case\":\"SerializableContinuous\",\"Fields\":[{\"key\":\"d\",\"min\":3.0,\"max\":5.0}]}]"
+const json: String =
+  "[{\"Case\":\"SerializableDiscrete\",\"Fields\":[{\"key\":\"a\",\"values\":[\"a1\"]}]},{\"Case\":\"SerializableDiscrete\",\"Fields\":[{\"key\":\"b\",\"values\":[\"b5\",\"b4\",\"b3\",\"b2\",\"b1\"]}]},{\"Case\":\"SerializableContinuous\",\"Fields\":[{\"key\":\"c\",\"min\":-8.0,\"max\":-8.0}]},{\"Case\":\"SerializableContinuous\",\"Fields\":[{\"key\":\"d\",\"min\":3.0,\"max\":5.0}]}]"
 
 pub fn preprocessor_to_json_test() {
   my_preprocessor()

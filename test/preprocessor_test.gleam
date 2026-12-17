@@ -1,8 +1,8 @@
 import gleam/dict.{type Dict}
 import gleam/int
-import gleam/iterator.{type Iterator, Next}
 import gleam/list
 import gleam/string
+import gleam/yielder.{type Yielder, Next}
 import gleam_synapses/codec.{type Codec}
 import gleam_synapses/model/encoding/attribute/attribute
 import gleam_zlists as zlist
@@ -10,8 +10,8 @@ import gleeunit/should
 import utils/csv
 import utils/large_values
 
-fn datapoints() -> Iterator(Dict(String, String)) {
-  csv.iterator_of_hmaps(large_values.mnist_dataset)
+fn datapoints() -> Yielder(Dict(String, String)) {
+  csv.yielder_of_hmaps(large_values.mnist_dataset)
 }
 
 fn keys_with_discrete_flags() -> List(#(String, Bool)) {
@@ -45,7 +45,7 @@ fn my_preprocessor() -> Codec {
 }
 
 fn first_datapoint() -> Dict(String, String) {
-  let assert Next(res, _) = iterator.step(datapoints())
+  let assert Next(res, _) = yielder.step(datapoints())
   res
 }
 

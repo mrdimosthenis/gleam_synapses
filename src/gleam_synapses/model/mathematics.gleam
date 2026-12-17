@@ -1,7 +1,7 @@
 import gleam/float
 import gleam/int
-import gleam/iterator.{type Iterator}
 import gleam/pair
+import gleam/yielder.{type Yielder}
 import gleam_zlists.{type ZList} as zlist
 
 @external(erlang, "math", "exp")
@@ -37,16 +37,16 @@ fn euclidean_distance(xs: ZList(Float), ys: ZList(Float)) -> Float {
 }
 
 pub fn root_mean_square_error(
-  y_hats_with_ys: Iterator(#(ZList(Float), ZList(Float))),
+  y_hats_with_ys: Yielder(#(ZList(Float), ZList(Float))),
 ) -> Float {
   let #(n, s) =
     y_hats_with_ys
-    |> iterator.map(fn(t) {
+    |> yielder.map(fn(t) {
       let #(y_hat, y) = t
       let d = euclidean_distance(y_hat, y)
       d *. d
     })
-    |> iterator.fold(#(0, 0.0), fn(acc, x) {
+    |> yielder.fold(#(0, 0.0), fn(acc, x) {
       let #(acc_n, acc_s) = acc
       #(acc_n + 1, acc_s +. x)
     })
@@ -72,15 +72,15 @@ fn index_of_max_val(ys: ZList(Float)) -> Int {
 }
 
 pub fn accuracy(
-  y_hats_with_ys: Iterator(#(ZList(Float), ZList(Float))),
+  y_hats_with_ys: Yielder(#(ZList(Float), ZList(Float))),
 ) -> Float {
   let #(n, s) =
     y_hats_with_ys
-    |> iterator.map(fn(t) {
+    |> yielder.map(fn(t) {
       let #(y_hat, y) = t
       index_of_max_val(y_hat) == index_of_max_val(y)
     })
-    |> iterator.fold(#(0, 0), fn(acc, x) {
+    |> yielder.fold(#(0, 0), fn(acc, x) {
       let #(acc_n, acc_s) = acc
       let new_s = case x {
         True -> acc_s + 1

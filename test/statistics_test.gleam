@@ -1,10 +1,10 @@
-import gleam/iterator
+import gleam/yielder
 import gleam_synapses/stats
 import gleeunit/should
 
 pub fn root_mean_square_error_test() {
   [#([0.0, 0.0, 1.0], [0.0, 0.0, 1.0]), #([0.0, 0.0, 1.0], [0.0, 1.0, 1.0])]
-  |> iterator.from_list
+  |> yielder.from_list
   |> stats.rmse
   |> should.equal(0.7071067811865476)
 }
@@ -17,7 +17,7 @@ pub fn accuracy_test() {
     #([1.0, 0.0, 0.0], [0.3, 0.3, 0.4]),
     #([0.0, 0.0, 1.0], [0.2, 0.2, 0.6]),
   ]
-  |> iterator.from_list
+  |> yielder.from_list
   |> stats.score
   |> should.equal(0.6)
 }

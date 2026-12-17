@@ -1,7 +1,7 @@
 import gleam/dict.{type Dict}
-import gleam/iterator.{type Iterator}
 import gleam/list
 import gleam/string
+import gleam/yielder.{type Yielder}
 
 fn lines(s: String) -> List(String) {
   string.split(s, "\n")
@@ -17,7 +17,7 @@ fn hmap(headers: List(String), line: String) -> Dict(String, String) {
   |> dict.from_list
 }
 
-pub fn iterator_of_hmaps(s: String) -> Iterator(Dict(String, String)) {
+pub fn yielder_of_hmaps(s: String) -> Yielder(Dict(String, String)) {
   let assert #([first_line], rest_lines) =
     s
     |> lines
@@ -25,5 +25,5 @@ pub fn iterator_of_hmaps(s: String) -> Iterator(Dict(String, String)) {
   let headers = cells(first_line)
   rest_lines
   |> list.map(fn(line) { hmap(headers, line) })
-  |> iterator.from_list
+  |> yielder.from_list
 }

@@ -67,14 +67,14 @@ The `fit` method returns the neural network with its weights adjusted to a singl
 
 ### Fully train a neural network
 
-In practice, for a neural network to be fully trained, it should be fitted with multiple observations, usually by folding over an iterator.
+In practice, for a neural network to be fully trained, it should be fitted with multiple observations, usually by folding over a yielder.
 
 ```gleam
 [#([0.2, 0.6], [0.9]),
  #([0.1, 0.8], [0.2]),
  #([0.5, 0.4], [0.6])]
-|> iterator.from_list
-|> iterator.fold(network, fn(acc, t) {
+|> yielder.from_list
+|> yielder.fold(network, fn(acc, t) {
   let #(xs, ys) = t
   net.fit(acc, 0.1, xs, ys)
 })
@@ -142,7 +142,7 @@ while the transparency of the synapses depends on their weight.
 ```gleam
 import gleam_synapses/stats
 
-fn exp_and_pred_vals() -> Iterator(#(List(Float), List(Float))) {
+fn exp_and_pred_vals() -> Yielder(#(List(Float), List(Float))) {
   [
     #([0.0, 0.0, 1.0], [0.0, 0.1, 0.9]),
     #([0.0, 1.0, 0.0], [0.8, 0.2, 0.0]),
@@ -150,7 +150,7 @@ fn exp_and_pred_vals() -> Iterator(#(List(Float), List(Float))) {
     #([1.0, 0.0, 0.0], [0.3, 0.3, 0.4]),
     #([0.0, 0.0, 1.0], [0.2, 0.2, 0.6])
   ]
-  |> iterator.from_list
+  |> yielder.from_list
 }
 ```
 
@@ -211,8 +211,8 @@ fn virginica() -> Dict(String, String) {
   |> dict.from_list
 }
 
-fn dataset() -> Iterator(Dict(String, String)) {
-  iterator.from_list([setosa(), versicolor(), virginica()])
+fn dataset() -> Yielder(Dict(String, String)) {
+  yielder.from_list([setosa(), versicolor(), virginica()])
 }
 ```
 
@@ -233,7 +233,7 @@ let cdc = codec.new([
 ```
 
 * The first parameter is a list of pairs that define the name and the type (discrete or not) of each attribute.
-* The second parameter is an iterator that contains the data points.
+* The second parameter is a yielder that contains the data points.
 
 ### Get the json of the codec
 

@@ -1,9 +1,9 @@
 import gleam/dict.{type Dict}
-import gleam/dynamic
+import gleam/dynamic/decode
 import gleam/function
-import gleam/iterator.{type Iterator, Next}
 import gleam/json
 import gleam/pair
+import gleam/yielder.{type Yielder, Next}
 import gleam_synapses/model/encoding/attribute/attribute.{
   type Attribute, Continuous, Discrete,
 }
@@ -15,9 +15,9 @@ pub type Preprocessor =
 
 pub fn init(
   keys_with_flags: ZList(#(String, Bool)),
-  dataset: Iterator(Dict(String, String)),
+  dataset: Yielder(Dict(String, String)),
 ) -> Preprocessor {
-  let assert Next(head, tail) = iterator.step(dataset)
+  let assert Next(head, tail) = yielder.step(dataset)
   keys_with_flags
   |> zlist.map(fn(t) {
     let #(key, is_distinct) = t
@@ -30,11 +30,9 @@ pub fn init(
       }
     }
   })
-  |> iterator.fold(
-    tail,
-    _,
-    fn(acc, x) { zlist.map(acc, fn(attr) { attribute.updated(attr, x) }) },
-  )
+  |> yielder.fold(tail, _, fn(acc, x) {
+    zlist.map(acc, fn(attr) { attribute.updated(attr, x) })
+  })
 }
 
 pub fn encode(
@@ -93,9 +91,7 @@ pub fn to_json(preprocessor: Preprocessor) -> String {
 
 pub fn of_json(s: String) -> Preprocessor {
   let assert Ok(res) =
-    attribute_serialized.decoder()
-    |> dynamic.list()
-    |> json.decode(s, _)
+    json.parse(s, decode.list(attribute_serialized.decoder()))
   zlist.of_list(res)
 }
 

@@ -29,7 +29,7 @@ fn fail_if_input_not_match(net: Net, input_values: List(Float)) -> Nil {
   let assert Ok(first_neuron) =
     net
     |> zlist.head
-    |> result.then(zlist.head)
+    |> result.try(zlist.head)
   let input_layer_size = zlist.count(first_neuron.weights) - 1
   let is_equal = num_of_input_vals == input_layer_size
   // TODO: provide the reason of the failure
@@ -133,7 +133,7 @@ pub fn errors(
 /// `input_values` is the feature values of the observation and its size should be equal to the size of the input layer.
 /// `expected_output` is the expected output of the observation and its size should be equal to the size of the output layer.
 ///
-/// In order for a network to be fully trained, it should fit with multiple observations, usually by folding over an iterator.
+/// In order for a network to be fully trained, it should fit with multiple observations, usually by folding over a yielder.
 ///
 pub fn fit(
   net: Net,

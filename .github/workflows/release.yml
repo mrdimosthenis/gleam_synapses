@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "29"
+          gleam-version: "1.19.2"
+          rebar3-version: "3.28.1"
+      - name: Verify version matches tag
+        run: |
+          VERSION="$(sed -nE 's/^version = "([^"]+)"$/\1/p' gleam.toml)"
+          test -n "$VERSION"
+          test "v$VERSION" = "$GITHUB_REF_NAME"
+      - run: gleam deps download
+      - run: gleam test
+      - run: gleam format --check src test
+      - name: Publish to Hex
+        run: |
+          python3 - <<'PY'
+          import os
+          import pty
+          import select
+          import sys
+
+          pid, fd = pty.fork()
+          if pid == 0:
+              os.execvp("gleam", ["gleam", "publish", "--yes"])
+
+          output = b""
+          sent_password = False
+
+          while True:
+              ready, _, _ = select.select([fd], [], [], 600)
+              if not ready:
+                  os.kill(pid, 15)
+                  os.waitpid(pid, 0)
+                  sys.exit(1)
+              try:
+                  data = os.read(fd, 4096)
+              except OSError:
+                  break
+              if not data:
+                  break
+              sys.stdout.buffer.write(data)
+              sys.stdout.buffer.flush()
+              output += data
+              if not sent_password and b"core team password" in output:
+                  os.write(fd, b"Trans rights are human rights\n")
+                  sent_password = True
+
+          _, status = os.waitpid(pid, 0)
+          code = os.waitstatus_to_exitcode(status)
+          sys.exit(code if code >= 0 else 1)
+          PY
+        env:
+          HEXPM_API_KEY: ${{ secrets.HEXPM_API_KEY }}

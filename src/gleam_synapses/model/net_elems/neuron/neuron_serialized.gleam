@@ -1,4 +1,4 @@
-import gleam/dynamic.{type Decoder}
+import gleam/dynamic/decode
 import gleam/json.{type Json}
 import gleam_synapses/model/net_elems/activation/activation_serialized.{
   type ActivationSerialized,
@@ -34,10 +34,11 @@ pub fn json_encoded(neuron_serialized: NeuronSerialized) -> Json {
   ])
 }
 
-pub fn json_decoder() -> Decoder(NeuronSerialized) {
-  dynamic.decode2(
-    NeuronSerialized,
-    dynamic.field("activationF", activation_serialized.json_decoder()),
-    dynamic.field("weights", dynamic.list(dynamic.float)),
+pub fn json_decoder() -> decode.Decoder(NeuronSerialized) {
+  use activation_f <- decode.field(
+    "activationF",
+    activation_serialized.json_decoder(),
   )
+  use weights <- decode.field("weights", decode.list(decode.float))
+  decode.success(NeuronSerialized(activation_f, weights))
 }
