@@ -1,5 +1,5 @@
 name = "gleam_synapses"
-version = "2.0.0-RC1"
+version = "2.0.0"
 licences = ["Apache-2.0"]
 description = "A plug-and-play library for neural networks written in Gleam"
 
